@@ -1,0 +1,11 @@
+classes/
+gen/
+host-out/
+out/
+build/
+classes.dex
+hook.dex
+res.apk
+unsigned.apk
+EngineSound.apk
+pkg/app/
