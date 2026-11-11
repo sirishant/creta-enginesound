@@ -10,6 +10,12 @@ ANDROID_JAR=$(ls "$SDK"/platforms/android-*/android.jar | tail -1)
 SMALI=${SMALI:-$(dirname "$0")/../private-rebuild/toolchain/jars/smali-2.5.2.jar}
 KEY=${HMGAPI_KEY:?set HMGAPI_KEY (a .p12 with a .pass beside it)}
 V=$(sed -n 's/^package-version=//p' pkg/NEMESIS.data)
+# NEMESIS refuses a package whose short-desc is over 64 or detailed-desc over 256 characters
+# (its make_nemesis_package.py limits; 1.0.1's 310-character description failed to install)
+for k in short-desc:64 detailed-desc:256; do
+    n=$(sed -n "s/^${k%%:*}=//p" pkg/NEMESIS.data | sed 's/^"//; s/"$//' | tr -d '\n' | wc -m)
+    [ "$n" -le "${k##*:}" ] || { echo "pkg/NEMESIS.data: ${k%%:*} is $n characters (max ${k##*:})"; exit 1; }
+done
 O=out; W=$O/build
 rm -rf "$O" && mkdir -p "$W/classes" "$W/host" "$O/pkg"
 # host tests
