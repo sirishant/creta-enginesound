@@ -13,6 +13,16 @@ import java.lang.reflect.Method;
  * {@code createStreamType(id, channel 4, type 1000)}, binds it to the
  * voice-guidance volume group, then {@code startAudio}. The PCM itself
  * is Android {@code STREAM_NOTIFICATION} (5).
+ *
+ * <p>Creta Electric (India, SU2IEV 260430) build: the stream keeps the car's
+ * own position (the driver's side) and only its priority changes to
+ * same-mix. Measured on the car (route tests, 11 Nov 2026): front+rear (6)
+ * becomes the audio service's speaker code 5 there (spec step 105) and the
+ * amplifier plays nothing while the main audio stops; front (3) plays but
+ * stops the main audio too; the default position with the default priority
+ * (navigation first) plays and lowers Android Auto; the default position
+ * with same-mix priority plays and Android Auto keeps playing. Forcing AV
+ * unmute changed nothing there and the volume popup is left alone.
  */
 public final class NaviBus {
     private static final String TAG = "EngineSound.audio";
@@ -22,8 +32,6 @@ public final class NaviBus {
     private static final int VOICE_GUIDANCE = 0x27;
     /** Channel the SMS notifier passes. 4 selects the TTS route, not a speaker. */
     private static final int CHANNEL = 4;
-    /** {@code StreamTypeParameter.POSITION_FRONT_REAR}. On this spec that is every speaker. */
-    private static final int POSITION_ALL = 6;
     /**
      * {@code SoundPriorityOption.SAME_MIX_AV_NAVI}, same value as
      * {@code NAVI_TTS.PRIORITY_SAME}. Zero is {@code NOT_USE}: the service
@@ -56,9 +64,9 @@ public final class NaviBus {
             return "alert mix not created";
         }
         streamType = id;
-        // Type 1000 is a navigation-priority beep. Left alone, the amp mutes
-        // media and plays the tone on the driver speaker. Same-priority mix,
-        // front+rear position, and mute-main off keep media on every speaker.
+        // Type 1000 is a navigation-priority beep: left alone, the Creta plays it
+        // on the driver's side and lowers media. Same-mix priority keeps media
+        // at its level. The position stays the car's (see the class comment).
         tuneMix(id);
         callBool("setStreamTypeVolumeGroup", new Class<?>[] {int.class, int.class},
                 new Object[] {Integer.valueOf(id), Integer.valueOf(VOICE_GUIDANCE)});
@@ -68,7 +76,6 @@ public final class NaviBus {
         // call rebuilt the stream from the type-1000 defaults.
         tuneMix(id);
         liftIfMuted();
-        hideVolumePopup();
         boolean ok = started != null && started.booleanValue();
         Log.i(TAG, "alert mix stream=" + id + " started=" + ok);
         return ok ? "" : "alert mix not started";
@@ -117,21 +124,17 @@ public final class NaviBus {
                 return;
             }
             Class<?> sp = stp.getClass();
-            sp.getMethod("setSoundPosition", int.class)
-                    .invoke(stp, Integer.valueOf(POSITION_ALL));
             sp.getMethod("setSoundPriority", int.class)
                     .invoke(stp, Integer.valueOf(PRIORITY_SAME));
             try {
                 sp.getMethod("setMuteMain", boolean.class)
                         .invoke(stp, Boolean.FALSE);
-                sp.getMethod("setForcedAVUnmute", boolean.class)
-                        .invoke(stp, Boolean.TRUE);
             } catch (Throwable ignored) {
-                // Position and priority are the mix. Mute flags are optional.
+                // Priority is the mix. The mute flag is the car's default anyway.
             }
             micom.getClass().getMethod("setStreamTypeParameter", int.class, sp)
                     .invoke(micom, Integer.valueOf(id), stp);
-            Log.i(TAG, "mix position=all priority=same muteMain=off");
+            Log.i(TAG, "mix position=car's priority=same muteMain=off");
         } catch (Throwable t) {
             Log.w(TAG, "tuneMix", t);
         }
@@ -171,14 +174,5 @@ public final class NaviBus {
         } catch (Throwable ignored) {
         }
         savedVolume = -1;
-    }
-
-    private void hideVolumePopup() {
-        if (micom == null) return;
-        try {
-            micom.getClass().getMethod("hideVolumeDisplay", boolean.class)
-                    .invoke(micom, Boolean.TRUE);
-        } catch (Throwable ignored) {
-        }
     }
 }

@@ -1,19 +1,19 @@
 [nemesis]
 version=1.1
-id=engine.sound
-name=Engine Sound
+id=engine.sound.creta
+name=Engine Sound (Creta)
 type=application
-package-version=1.0
-short-desc="Combustion engine sound with an 8-speed automatic gearbox"
-detailed-desc="Plays a recorded petrol engine through the cabin speakers, driven by real speed and pedal. RPM follows an 8-speed automatic: start-up flare, shift dips, kickdown, eco cruise and engine braking. Pick the car and volume in the app."
-os=any
+package-version=1.0.1
+short-desc="Engine sound for the Creta Electric, alongside Android Auto"
+detailed-desc="Engine Sound 1.0 (NEMESIS, AGPL-3.0) built for the Hyundai Creta Electric (India): plays on the driver's side with the same-mix priority, so Android Auto keeps playing. The original's front+rear setting is silent on this car. Pick the car and volume in the app; its loudness follows the navigation voice volume."
+os=SU2IEV.IND.*
 models=any
+repository=https://github.com/xwtk/hmg_nemesis
 postinstall=scripts/post.sh
 preuninstall=scripts/preun.sh
 
 [app.0]
 kind=apk
 path=app/EngineSound.apk
-package=com.nemesis.enginesound
-component=com.nemesis.enginesound/.ui.MainActivity
-uid=root
+package=dev.sirishant.enginesound.creta
+component=dev.sirishant.enginesound.creta/com.nemesis.enginesound.ui.MainActivity
