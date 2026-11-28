@@ -441,7 +441,8 @@ class Gearbox(object):
                 self.crank = True
                 self.crank_t = 0.0
                 self.crank_from = self.rpm
-        self.intake += (pedal - self.intake) * _blend(dt, 1.0 if pedal >= self.intake else 0.7)
+        # Throttle answers the foot at once; the slow part is the flywheel, not the air (upstream 1.2, 1467e54).
+        self.intake += (pedal - self.intake) * _blend(dt, 0.12 if pedal >= self.intake else 0.25)
         self._track_accel(kmh, dt)
         mode = self.mode_of(shifter, kmh)
         free = mode == 0 or (kmh < 2.0 and pedal > 0.02 and brake)
