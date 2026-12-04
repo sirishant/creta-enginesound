@@ -20,7 +20,12 @@ upstream 1.0 source (`Sources/engine_sound` at 1489990); upstream 1.2
 - **Underruns** (`audio/CabinTrack.java`): counted and logged every 10 s; 5 in
   10 s reopen the track once with a ~100 ms queue instead of upstream's ~60 ms
   (on this car the stream also goes through EQ Engine's 48 kHz path).
-- **Package**: NEMESIS id `engine.sound.creta`, Creta firmware only.
+- **Level boost** (`synth/OutputStage.java`): the Level slider goes to 200%. Up to
+  100% it turns the voice down, as upstream; above it is boost, up to +12 dB, through
+  a peak compressor (8:1 above -3 dBFS) and a soft ceiling at 0.98 of full scale, so
+  it doesn't clip. The car's volume still follows the navigation voice volume.
+- **Package**: NEMESIS id `engine.sound.creta`, any firmware (`os=any`); tested on
+  the Creta Electric (India) only.
 
 The engine model, voices (V8, BAC Mono, Ferrari 458, BMW M1 Procar,
 GT FUSION V8, Honda 3.2 V6) and the rest of the app are upstream's.

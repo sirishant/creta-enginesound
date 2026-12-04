@@ -17,6 +17,7 @@ import com.nemesis.enginesound.audio.NaviBus;
 import com.nemesis.enginesound.model.Gearbox;
 import com.nemesis.enginesound.model.Inputs;
 import com.nemesis.enginesound.synth.EngineVoice;
+import com.nemesis.enginesound.synth.OutputStage;
 import com.nemesis.enginesound.synth.SampleVoice;
 import com.nemesis.enginesound.vehicle.VehicleProbe;
 import com.nemesis.enginesound.vehicle.VehicleSnapshot;
@@ -46,6 +47,7 @@ public final class EngineSoundService extends Service {
     private volatile float outRpm;
     private volatile float outPedal;
     private volatile float outVolume = 0.7f;
+    private volatile float outBoost = 1f;
     private volatile boolean outLimiter;
     private VehicleSnapshot last = new VehicleSnapshot();
     private String audioError = "";
@@ -73,7 +75,7 @@ public final class EngineSoundService extends Service {
         cabin = new CabinTrack();
         navi = new NaviBus(this);
         voice = openVoice(prefs.profile());
-        outVolume = prefs.volume() / 100f;
+        applyLevel(prefs.volume());
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "engine-sound");
         wake.setReferenceCounted(false);
@@ -124,7 +126,13 @@ public final class EngineSoundService extends Service {
 
     public void setVolume(int percent) {
         prefs.setVolume(percent);
-        outVolume = prefs.volume() / 100f;
+        applyLevel(prefs.volume());
+    }
+
+    /** Creta build: up to 100% turns the voice down (upstream); above it is boost in OutputStage. */
+    private void applyLevel(int percent) {
+        outVolume = OutputStage.voiceGain(percent);
+        outBoost = OutputStage.boost(percent);
     }
 
     public float rpm() { return box.rpm; }
@@ -191,6 +199,7 @@ public final class EngineSoundService extends Service {
                 android.os.Process.setThreadPriority(
                         android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
                 short[] buf = new short[256 * 2];
+                OutputStage out = new OutputStage(CabinTrack.SAMPLE_RATE);
                 float playRpm = outRpm;
                 float playPedal = outPedal;
                 while (audioRun) {
@@ -200,6 +209,8 @@ public final class EngineSoundService extends Service {
                     playPedal += (outPedal - playPedal) * 0.17f;
                     EngineVoice current = voice;
                     current.render(buf, 256, playRpm, playPedal, outVolume, outLimiter);
+                    float boost = outBoost;
+                    if (boost > 1f) out.process(buf, 256, boost);
                     try {
                         int wrote = cabin.write(buf, 256);
                         if (wrote < 0) {

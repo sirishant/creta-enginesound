@@ -19,6 +19,7 @@ import android.widget.TextView;
 import com.nemesis.enginesound.R;
 import com.nemesis.enginesound.model.Shifter;
 import com.nemesis.enginesound.service.EngineSoundService;
+import com.nemesis.enginesound.synth.OutputStage;
 import com.nemesis.enginesound.synth.SampleVoice;
 import com.nemesis.enginesound.synth.ThrottleVoice;
 import com.nemesis.enginesound.vehicle.VehicleSnapshot;
@@ -41,6 +42,7 @@ public final class MainActivity extends Activity {
     private Button enable;
     private Spinner sounds;
     private SeekBar volume;
+    private TextView level;
     private TextView rpm;
     private TextView gear;
     private TextView detail;
@@ -76,6 +78,7 @@ public final class MainActivity extends Activity {
         enable = (Button) findViewById(R.id.enable);
         sounds = (Spinner) findViewById(R.id.sounds);
         volume = (SeekBar) findViewById(R.id.volume);
+        level = (TextView) findViewById(R.id.level);
         rpm = (TextView) findViewById(R.id.rpm);
         gear = (TextView) findViewById(R.id.gear);
         detail = (TextView) findViewById(R.id.detail);
@@ -106,11 +109,12 @@ public final class MainActivity extends Activity {
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
-        volume.setMax(100);
+        volume.setMax(OutputStage.MAX_LEVEL);
         volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
                 if (fromUser && svc != null) svc.setVolume(progress);
+                showLevel(progress);
             }
 
             @Override public void onStartTrackingTouch(SeekBar bar) {}
@@ -152,8 +156,15 @@ public final class MainActivity extends Activity {
         }
         sounds.setSelection(idx);
         volume.setProgress(svc.volumePercent());
+        showLevel(svc.volumePercent());
         bindingSounds = false;
         paint();
+    }
+
+    /** Creta build: above 100% the level is boost, limited so it doesn't clip. */
+    private void showLevel(int percent) {
+        level.setText(percent <= 100 ? "Level " + percent + "%"
+                : String.format(java.util.Locale.US, "Level %d%% (boost +%.1f dB)", percent, OutputStage.boostDb(percent)));
     }
 
     private void paint() {

@@ -3,6 +3,7 @@ package com.nemesis.enginesound;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.nemesis.enginesound.synth.OutputStage;
 import com.nemesis.enginesound.synth.SampleVoice;
 
 public final class Prefs {
@@ -34,14 +35,14 @@ public final class Prefs {
         sp.edit().putString(PROFILE, id).commit();
     }
 
-    /** 0..100 */
+    /** 0..200 (Creta build: above 100 is boost) */
     public int volume() {
         return sp.getInt(VOLUME, 70);
     }
 
     public void setVolume(int percent) {
         if (percent < 0) percent = 0;
-        if (percent > 100) percent = 100;
+        if (percent > OutputStage.MAX_LEVEL) percent = OutputStage.MAX_LEVEL;
         sp.edit().putInt(VOLUME, percent).commit();
     }
 }
