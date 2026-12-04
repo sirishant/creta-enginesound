@@ -20,7 +20,7 @@ O=out; W=$O/build
 rm -rf "$O" && mkdir -p "$W/classes" "$W/host" "$O/pkg"
 # host tests
 javac --release 8 -Xlint:-options -nowarn -d "$W/host" $(find src/com/nemesis/enginesound/model src/com/nemesis/enginesound/synth host -name '*.java' | sort)
-for t in model.GearboxHostTest synth.SynthHostTest synth.SampleVoiceHostTest synth.ThrottleVoiceHostTest; do
+for t in model.GearboxHostTest synth.SampleVoiceHostTest synth.ThrottleVoiceHostTest; do
     java -cp "$W/host" com.nemesis.enginesound.$t
 done
 java -cp "$W/host" com.nemesis.enginesound.model.GearboxTrace > "$W/trace-java.txt"

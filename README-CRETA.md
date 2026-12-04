@@ -1,9 +1,10 @@
 # Engine Sound (Creta)
 
-Engine Sound 1.0 from [xwtk/hmg_nemesis](https://github.com/xwtk/hmg_nemesis)
-(`Sources/engine_sound`, commit 1489990, AGPL-3.0), built for the Hyundai Creta
+Engine Sound 1.2 from [xwtk/hmg_nemesis](https://github.com/xwtk/hmg_nemesis)
+(the NEMESIS Engine Sound package, AGPL-3.0), built for the Hyundai Creta
 Electric (India, SU2IEV, firmware 260430). The first commit is the unmodified
-upstream source; the changes are in the commits after it.
+upstream 1.0 source (`Sources/engine_sound` at 1489990); upstream 1.2
+(1467e54) is merged on top, and the Creta changes are in their own commits.
 
 ## Changes
 
@@ -16,9 +17,13 @@ upstream source; the changes are in the commits after it.
 - **Manifest**: its own package (`dev.sirishant.enginesound.creta`) and start
   action, so it can't be confused with the store's Engine Sound; `GET_TASKS`,
   which these head units check in `Activity.finish()` (Back crashed upstream 1.0).
+- **Underruns** (`audio/CabinTrack.java`): counted and logged every 10 s; 5 in
+  10 s reopen the track once with a ~100 ms queue instead of upstream's ~60 ms
+  (on this car the stream also goes through EQ Engine's 48 kHz path).
 - **Package**: NEMESIS id `engine.sound.creta`, Creta firmware only.
 
-The engine model, sounds and the rest of the app are upstream's.
+The engine model, voices (V8, BAC Mono, Ferrari 458, BMW M1 Procar,
+GT FUSION V8, Honda 3.2 V6) and the rest of the app are upstream's.
 
 ## Build
 
